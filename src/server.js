@@ -15,7 +15,7 @@ try {
   process.once("SIGINT", shutdown);
   process.once("SIGTERM", shutdown);
 } catch {
-  console.error("Atlas connection failed. Check MONGODB_URI and Atlas access settings.");
+  console.error("Database setup failed. Check the URI, IP access, database permissions and unique indexes.");
   await closeDatabase();
   process.exitCode = 1;
 }

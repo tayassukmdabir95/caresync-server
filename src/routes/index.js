@@ -1,3 +1,4 @@
+import { getDatabase } from "../config/db.js";
 import { Router } from "express";
 import { allowRoles, requireAuth } from "../middleware/auth.js";
 import authRoutes from "../modules/auth/auth.routes.js";
@@ -19,6 +20,11 @@ import supportRoutes from "../modules/support/support.routes.js";
 const router = Router();
 router.get("/health", (req, res) => {
   res.json({ ok: true, service: "caresync-api" });
+});
+
+router.get("/health/db", async (req, res) => {
+  await getDatabase().command({ ping: 1 });
+  res.json({ ok: true, database: "connected" });
 });
 
 router.use("/auth", authRoutes);
