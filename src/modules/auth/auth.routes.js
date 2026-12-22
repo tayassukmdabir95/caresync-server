@@ -1,3 +1,4 @@
+import { beginGoogle, finishGoogle } from "./google.js";
 import { Router } from "express";
 import { rateLimit } from "express-rate-limit";
 import { requireAuth } from "../../middleware/auth.js";
@@ -20,6 +21,9 @@ router.use((req, res, next) => {
   }
   next();
 });
+router.get("/google", limit, beginGoogle);
+router.post("/google/link", limit, requireAuth, beginGoogle);
+router.get("/google/callback", finishGoogle);
 router.post("/register", limit, register);
 router.post("/login", limit, login);
 router.get("/me", requireAuth, currentUser);

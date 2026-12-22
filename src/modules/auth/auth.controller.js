@@ -27,6 +27,7 @@ export async function login(req, res) {
   }
   if (account.status !== "active") return res.status(403).json({ message: "Account unavailable." });
   const token = await issueSession(account);
+  res.clearCookie("accessToken", { ...cookie, path: "/api" });
   res.cookie("accessToken", token, { ...cookie, maxAge }).json({ user: publicUser(account) });
 }
 
@@ -36,5 +37,6 @@ export function currentUser(req, res) {
 
 export async function logout(req, res) {
   await revokeSession(req.sessionId);
+  res.clearCookie("accessToken", { ...cookie, path: "/api" });
   res.clearCookie("accessToken", cookie).json({ message: "Signed out" });
 }

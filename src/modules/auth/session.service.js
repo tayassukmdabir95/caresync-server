@@ -8,7 +8,7 @@ import { publicUser } from "./auth.service.js";
 const lifetime = 60 * 60 * 24;
 const claims = { issuer: "caresync-api", audience: "caresync-client" };
 export const cookie = {
-  httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/api",
+  httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/",
 };
 export const maxAge = lifetime * 1000;
 export const configured = () => env.jwtSecret.length >= 32;

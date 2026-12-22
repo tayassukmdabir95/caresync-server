@@ -7,7 +7,7 @@ await runCheck(async ({ request, users, data, userId }) => {
   async function signIn() {
     const response = await login();
     assert.equal(response.status, 200);
-    const header = response.headers.get("set-cookie");
+    const header = response.headers.getSetCookie().find(value => value.startsWith("accessToken=") && !value.startsWith("accessToken=;"));
     assert.match(header || "", /HttpOnly/i);
     return header.split(";")[0];
   }
