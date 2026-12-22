@@ -37,3 +37,7 @@ export async function createAccount({ password, name, email, role, photoURL }) {
   const { insertedId } = await users.insertOne(account);
   return publicUser({ ...account, _id: insertedId });
 }
+
+export async function findByEmail(email) {
+  return getDatabase().collection("users").findOne({ email: clean(email).toLowerCase() });
+}

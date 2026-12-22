@@ -1,13 +1,13 @@
 import test, { before, after } from "node:test";
 import assert from "node:assert/strict";
 import { once } from "node:events";
-import jwt from "jsonwebtoken";
+import { allowRoles } from "../src/middleware/auth.js";
 import app from "../src/app.js";
 import { env } from "../src/config/env.js";
 
 let server, api;
 before(async () => {
-  env.jwtSecret = "temporary-test-only";
+  env.jwtSecret = "temporary-test-only".repeat(3);
   server = app.listen(0, "127.0.0.1");
   await once(server, "listening");
   api = "http://127.0.0.1:" + server.address().port + "/api";
@@ -24,10 +24,21 @@ test("private route groups require a token", async () => {
     assert.equal((await fetch(api + path)).status, 401);
   }
 });
-test("patient token cannot access the admin group", async () => {
-  const token = jwt.sign({ sub: "test", role: "patient" }, env.jwtSecret, { expiresIn: 60 });
-  const response = await fetch(api + "/admin/users", { headers: { Authorization: "Bearer " + token } });
-  assert.equal(response.status, 403);
+test("invalid sessions are rejected before database access", async () => {
+  const res = await fetch(api + "/auth/me", { headers: { Cookie: "accessToken=invalid" } });
+  assert.equal(res.status, 401);
+});
+test("patients cannot use admin routes", () => {
+  let status;
+  const response = { status(code) { status = code; return this; }, json() {} };
+  allowRoles("admin")({ user: { role: "patient" } }, response, () => assert.fail("Unexpected access"));
+  assert.equal(status, 403);
+});
+test("login rejects an unexpected browser origin", async () => {
+  const res = await fetch(api + "/auth/login", {
+    method: "POST", headers: { Origin: "https://example.test", "Content-Type": "application/json" }, body: "{}",
+  });
+  assert.equal(res.status, 403);
 });
 test("unfinished modules and unknown routes are distinguishable", async () => {
   assert.equal((await fetch(api + "/doctors")).status, 501);

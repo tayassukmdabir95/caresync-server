@@ -1,6 +1,8 @@
 import { Router } from "express";
 import { rateLimit } from "express-rate-limit";
-import { register } from "./auth.controller.js";
+import { requireAuth } from "../../middleware/auth.js";
+import { env } from "../../config/env.js";
+import { register, login, currentUser, logout } from "./auth.controller.js";
 
 const router = Router();
 const limit = rateLimit({
@@ -10,11 +12,17 @@ const limit = rateLimit({
 });
 router.use((req, res, next) => {
   res.set("Cache-Control", "no-store");
+  if (req.method === "POST" && req.headers.origin && req.headers.origin !== env.clientUrl) {
+    return res.status(403).json({ message: "Unexpected origin." });
+  }
   if (req.method === "POST" && !req.is("application/json")) {
     return res.status(415).json({ message: "Use application/json." });
   }
   next();
 });
 router.post("/register", limit, register);
+router.post("/login", limit, login);
+router.get("/me", requireAuth, currentUser);
+router.post("/logout", requireAuth, logout);
 
 export default router;
