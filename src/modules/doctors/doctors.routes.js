@@ -1,7 +1,10 @@
-import { Router } from "express";
-import { pending } from "./doctors.controller.js";
-
-const router = Router();
-// Replace this fallback with specific HTTP methods as this module is built.
+import {Router} from "express";
+import {requireAuth,allowRoles} from "../../middleware/auth.js";
+import {options,mine,apply,pending} from "./doctors.controller.js";
+const router=Router();
+router.use("/application",requireAuth,allowRoles("operator"));
+router.get("/application/options",options);
+router.get("/application/me",mine);
+router.post("/application",apply);
 router.use(pending);
 export default router;

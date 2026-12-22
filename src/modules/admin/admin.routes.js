@@ -1,7 +1,11 @@
-import { Router } from "express";
-import { pending } from "./admin.controller.js";
-
-const router = Router();
-// Replace this fallback with specific HTTP methods as this module is built.
+import {Router} from "express";
+import {listDoctors,listUsers,credential,review,badge,manage,pending} from "./admin.controller.js";
+const router=Router();
+router.get("/doctors",listDoctors);
+router.get("/doctors/:id/credential",credential);
+router.patch("/doctors/:id/review",review);
+router.patch("/doctors/:id/badge",badge);
+router.get("/users",listUsers);
+router.patch("/users/:id",manage);
 router.use(pending);
 export default router;
