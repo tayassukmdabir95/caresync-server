@@ -12,6 +12,10 @@ app.use(cors({ origin: env.clientUrl, credentials: true }));
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
+app.use("/api", (req, res, next) => {
+  if (!["GET", "HEAD", "OPTIONS"].includes(req.method) && req.headers.origin && req.headers.origin !== env.clientUrl) return res.status(403).json({message:"Unexpected origin."});
+  next();
+});
 
 app.get("/", (req, res) => res.json({ name: "CareSync API", health: "/api/health" }));
 app.use("/api", routes);

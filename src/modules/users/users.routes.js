@@ -1,7 +1,8 @@
 import { Router } from "express";
-import { pending } from "./users.controller.js";
-
+import { rateLimit } from "express-rate-limit";
+import { profile, updateProfile, avatar } from "./users.controller.js";
 const router = Router();
-// Replace this fallback with specific HTTP methods as this module is built.
-router.use(pending);
+router.get("/me",profile);
+router.patch("/me",updateProfile);
+router.post("/me/avatar",rateLimit({windowMs:60000,limit:5}),avatar);
 export default router;
