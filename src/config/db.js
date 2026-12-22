@@ -1,0 +1,24 @@
+import { MongoClient } from "mongodb";
+import { env } from "./env.js";
+
+// Open a single shared client only when Atlas is configured.
+let client;
+let database;
+
+export async function connectDatabase() {
+  if (!env.mongoUri) return;
+  client = new MongoClient(env.mongoUri, { serverSelectionTimeoutMS: 8000 });
+  await client.connect();
+  database = client.db(env.dbName);
+  await database.command({ ping: 1 });
+}
+
+export function getDatabase() {
+  if (!database) throw new Error("Atlas is not configured");
+  return database;
+}
+
+export async function closeDatabase() {
+  await client?.close();
+  database = undefined;
+}
