@@ -9,7 +9,7 @@ import { configured, cookie, issueSession, maxAge, resolveSession } from "./sess
 const stateCookie = { ...cookie, path: "/api/auth/google" };
 const clientId = process.env.GOOGLE_CLIENT_ID;
 const secret = process.env.GOOGLE_CLIENT_SECRET;
-const callback = (process.env.API_BASE_URL || "http://localhost:5000").replace(/\/$/, "") + "/api/auth/google/callback";
+const callback = (process.env.GOOGLE_CALLBACK_ORIGIN || process.env.API_BASE_URL || "http://localhost:5000").replace(/\/$/, "") + "/api/auth/google/callback";
 const oauth = new OAuth2Client(clientId, secret, callback);
 const ready = () => configured() && clientId && secret;
 const errorUrl = (code) => env.clientUrl + "/login?google=" + code;

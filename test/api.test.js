@@ -63,3 +63,19 @@ test("only public payment callback paths bypass browser origin checks",async()=>
 test("new patient, consultation and analytics APIs require authentication",async()=>{
  for(const path of ["/payments","/payments/123456789012345678901234/invoice/pdf","/consultations/queue","/favorites","/reviews/appointments/123456789012345678901234","/analytics/operator","/admin/analytics","/admin/transactions","/admin/appointments"])assert.equal((await fetch(api+path)).status,401,path);
 });
+
+test("assistant cannot be called without a patient session",async()=>{
+ const res=await fetch(api+"/assistant/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:"Fictional rash",consent:true})});
+ assert.equal(res.status,401);
+ assert.match(res.headers.get("cache-control"),/no-store/);
+});
+test("private routes deny every incorrect role and preserve the correct role",()=>{
+ for(const [required,wrong] of [["admin","operator"],["operator","patient"],["patient","admin"]]){
+  let status,passed=false;
+  const response={status(n){status=n;return this},json(){}};
+  allowRoles(required)({user:{role:wrong}},response,()=>assert.fail("Wrong role"));
+  assert.equal(status,403);
+  allowRoles(required)({user:{role:required}},response,()=>{passed=true});
+  assert.equal(passed,true);
+ }
+});

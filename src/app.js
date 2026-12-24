@@ -7,6 +7,12 @@ import routes from "./routes/index.js";
 import { notFound, handleError } from "./middleware/errors.js";
 
 const app = express();
+app.disable("x-powered-by");
+if (process.env.TRUST_PROXY_HOPS === "1") app.set("trust proxy", 1);
+app.use("/api", (_req, res, next) => {
+  res.set("Cache-Control", "private, no-store");
+  next();
+});
 app.use(helmet());
 app.use(cors({ origin: env.clientUrl, credentials: true }));
 app.use(express.json({ limit: "1mb" }));
