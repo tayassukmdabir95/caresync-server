@@ -1,7 +1,11 @@
-import { Router } from "express";
-import { pending } from "./consultations.controller.js";
-
-const router = Router();
-// Replace this fallback with specific HTTP methods as this module is built.
-router.use(pending);
+import {Router} from "express";
+import {allowRoles} from "../../middleware/auth.js";
+import {queue,detail,attendance,stage,notes,download} from "./consultations.controller.js";
+const router=Router();
+router.get("/queue",allowRoles("operator"),queue);
+router.get("/:id",detail);
+router.get("/:id/pdf",download);
+router.patch("/:id/attendance",allowRoles("operator"),attendance);
+router.patch("/:id/stage",allowRoles("operator"),stage);
+router.patch("/:id/notes",allowRoles("operator"),notes);
 export default router;
