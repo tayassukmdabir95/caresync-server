@@ -24,3 +24,10 @@ export async function closeDatabase() {
   await client?.close();
   database = undefined;
 }
+
+export async function transaction(work) {
+  if (!client || !database) throw Object.assign(new Error("Database unavailable"), {status:503});
+  const session=client.startSession();
+  try { return await session.withTransaction(()=>work(database,session),{readConcern:{level:"snapshot"},writeConcern:{w:"majority"}}); }
+  finally { await session.endSession(); }
+}
