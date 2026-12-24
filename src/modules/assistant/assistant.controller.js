@@ -1,4 +1,3 @@
-// TODO: Offer patient triage, department guidance and specialist suggestions with safety disclaimers.
-export function pending(req, res) {
-  res.status(501).json({ message: "The assistant module is planned for a later step." });
-}
+import {handler} from "../../lib/domain.js";
+import {recommend} from "./assistant.service.js";
+export const chat=handler(async(req,res)=>res.json(await recommend(req.body)));
