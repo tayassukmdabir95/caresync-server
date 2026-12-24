@@ -23,7 +23,7 @@ export async function reserve(user,body){
   const slots=db.collection("slots"),slot=await slots.findOne({_id:slotId,doctorId:initial.doctorId,status:"available",startAt:{$gt:now}},{session});
   if(!slot)throw problem(409,"This slot is no longer available.");
   const _id=new ObjectId(),holdUntil=new Date(Math.min(+now+holdMs,+slot.startAt));
-  const record={_id,slotId,doctorId:slot.doctorId,patientId,patientName:user.name,doctorName:doctor.name,clinic:slot.clinic,city:slot.city,date:slot.date,startTime:slot.startTime,endTime:slot.endTime,startAt:slot.startAt,endAt:slot.endAt,mode:slot.mode,fee:slot.fee,symptoms,status:"pending",paymentStatus:"unpaid",holdUntil,createdAt:now,updatedAt:now};
+  const record={_id,slotId,doctorId:slot.doctorId,patientId,patientName:user.name,doctorName:doctor.name,doctorRegistrationNumber:doctor.application.registrationNumber||"",clinic:slot.clinic,city:slot.city,date:slot.date,startTime:slot.startTime,endTime:slot.endTime,startAt:slot.startAt,endAt:slot.endAt,mode:slot.mode,fee:slot.fee,symptoms,status:"pending",paymentStatus:"unpaid",holdUntil,createdAt:now,updatedAt:now};
   await slots.updateOne({_id:slotId,status:"available"},{$set:{status:"held",appointmentId:_id,holdUntil,updatedAt:now}},{session});
   await db.collection("appointments").insertOne(record,{session});
   return appointmentView(record);

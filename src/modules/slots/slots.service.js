@@ -18,7 +18,7 @@ export function overlapFilter(doctorId,startAt,endAt,exclude){
  return {doctorId,startAt:{$lt:endAt},endAt:{$gt:startAt},...(exclude&&{_id:{$ne:exclude}})};
 }
 export async function lockDoctor(db,session,doctorId){
- const doctor=await db.collection("users").findOneAndUpdate({_id:doctorId,...publicDoctorFilter},{$inc:{scheduleVersion:1}},{session,returnDocument:"after",projection:{name:1,"application.clinic":1,"application.city":1}});
+ const doctor=await db.collection("users").findOneAndUpdate({_id:doctorId,...publicDoctorFilter},{$inc:{scheduleVersion:1}},{session,returnDocument:"after",projection:{name:1,"application.clinic":1,"application.city":1,"application.registrationNumber":1}});
  if(!doctor)throw problem(403,"Only active, approved, verified specialists can manage consultations.");
  return doctor;
 }
