@@ -28,3 +28,20 @@ export async function createGatewaySession(payment,cfg=paymentConfig()){
   return gatewayUrl(data.GatewayPageURL);
  }catch(e){if(e.status===502)throw e;throw problem(502,"Could not reach the payment sandbox.")}
 }
+
+export async function validateGateway(valId,cfg=paymentConfig()){
+ if(typeof valId!=="string"||!valId||valId.length>100)throw problem(400,"Invalid validation reference.");
+ const url=new URL(origin+"/validator/api/validationserverAPI.php");
+ url.search=new URLSearchParams({val_id:valId,store_id:cfg.storeId,store_passwd:cfg.password,v:"1",format:"json"});
+ try{
+  const response=await fetch(url,{redirect:"error",signal:AbortSignal.timeout(15000)});
+  if(!response.ok)throw problem(502,"Payment validation service unavailable.");
+  return await response.json();
+ }catch{throw problem(502,"Payment validation service unavailable.")}
+}
+export function verifyPayment(payment,data,valId){
+ const amount=typeof data?.amount==="string"&&/^\d+(?:\.\d{1,2})?$/.test(data.amount)?Number(data.amount):typeof data?.amount==="number"?data.amount:NaN;
+ const currency=data?.currency_type??data?.currency;
+ if(!["VALID","VALIDATED"].includes(data?.status)||data.tran_id!==payment.tranId||data.val_id!==valId||currency!=="BDT"||(data.currency&&data.currency!=="BDT")||Math.round(amount*100)!==payment.amount*100||!Number.isFinite(amount))throw problem(400,"Payment validation did not match the stored transaction.");
+ return {risky:String(data.risk_level)!=="0",bankTranId:typeof data.bank_tran_id==="string"?data.bank_tran_id.slice(0,100):""};
+}

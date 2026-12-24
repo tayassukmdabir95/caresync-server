@@ -52,3 +52,10 @@ test("support submission rejects invalid data before database access",async()=>{
  assert.equal((await fetch(api+"/admin/tickets")).status,401);
  assert.equal((await fetch(api+"/support/tickets/track",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({reference:"invalid"})})).status,404);
 });
+
+test("only public payment callback paths bypass browser origin checks",async()=>{
+ const a=await fetch(api+"/payments/callback/cancel",{method:"POST",headers:{Origin:"https://sandbox.sslcommerz.com","Content-Type":"application/x-www-form-urlencoded"},body:"tran_id=invalid",redirect:"manual"});
+ assert.equal(a.status,303);
+ const b=await fetch(api+"/payments/initiate",{method:"POST",headers:{Origin:"https://sandbox.sslcommerz.com","Content-Type":"application/json"},body:"{}"});
+ assert.equal(b.status,403);
+});
