@@ -1,7 +1,6 @@
-import { Router } from "express";
-import { pending } from "./clinics.controller.js";
-
-const router = Router();
-// Replace this fallback with specific HTTP methods as this module is built.
-router.use(pending);
+import {Router} from "express";
+import {catalogList,catalogOne} from "../catalog/catalog.controller.js";
+const router=Router();
+router.get("/",catalogList("clinics"));
+router.get("/:slug",catalogOne("clinics"));
 export default router;

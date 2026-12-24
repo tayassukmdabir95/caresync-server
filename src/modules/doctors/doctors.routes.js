@@ -1,10 +1,14 @@
 import {Router} from "express";
 import {requireAuth,allowRoles} from "../../middleware/auth.js";
 import {options,mine,apply,pending} from "./doctors.controller.js";
+import {featuredDoctors,specialist,metrics} from "../catalog/catalog.controller.js";
 const router=Router();
 router.use("/application",requireAuth,allowRoles("operator"));
 router.get("/application/options",options);
 router.get("/application/me",mine);
 router.post("/application",apply);
+router.get("/featured",featuredDoctors);
+router.get("/metrics",metrics);
+router.get("/:id",specialist);
 router.use(pending);
 export default router;
