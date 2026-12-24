@@ -1,7 +1,6 @@
-import { Router } from "express";
-import { pending } from "./reviews.controller.js";
-
-const router = Router();
-// Replace this fallback with specific HTTP methods as this module is built.
-router.use(pending);
+import {Router} from "express";
+import {own,submit} from "./reviews.controller.js";
+const router=Router();
+router.get("/appointments/:id",own);
+router.post("/appointments/:id",submit);
 export default router;

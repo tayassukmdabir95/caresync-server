@@ -14,5 +14,8 @@ export async function ensureIndexes(db) {
   await db.collection("payments").createIndex({tranId:1},{unique:true});
   await db.collection("payments").createIndex({validationId:1},{unique:true,sparse:true});
   await db.collection("payments").createIndex({patientId:1,createdAt:-1});
+  await db.collection("favorites").createIndex({patientId:1,doctorId:1},{unique:true});
+  await db.collection("reviews").createIndex({appointmentId:1},{unique:true});
+  await db.collection("reviews").createIndex({doctorId:1,createdAt:-1});
   await db.collection("sessions").createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 }
