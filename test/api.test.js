@@ -59,3 +59,7 @@ test("only public payment callback paths bypass browser origin checks",async()=>
  const b=await fetch(api+"/payments/initiate",{method:"POST",headers:{Origin:"https://sandbox.sslcommerz.com","Content-Type":"application/json"},body:"{}"});
  assert.equal(b.status,403);
 });
+
+test("new patient, consultation and analytics APIs require authentication",async()=>{
+ for(const path of ["/payments","/payments/123456789012345678901234/invoice/pdf","/consultations/queue","/favorites","/reviews/appointments/123456789012345678901234","/analytics/operator","/admin/analytics","/admin/transactions","/admin/appointments"])assert.equal((await fetch(api+path)).status,401,path);
+});

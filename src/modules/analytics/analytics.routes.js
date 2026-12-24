@@ -1,7 +1,4 @@
-import { Router } from "express";
-import { pending } from "./analytics.controller.js";
-
-const router = Router();
-// Replace this fallback with specific HTTP methods as this module is built.
-router.use(pending);
+import {Router} from "express";
+import {operator} from "./analytics.controller.js";
+const router=Router();router.get("/operator",operator);
 export default router;
