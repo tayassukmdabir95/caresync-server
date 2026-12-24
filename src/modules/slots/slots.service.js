@@ -23,7 +23,7 @@ export async function lockDoctor(db,session,doctorId){
  return doctor;
 }
 export function slotView(s){
- return {id:String(s._id),doctorId:String(s.doctorId),doctorName:s.doctorName,clinic:s.clinic,city:s.city,date:s.date,startTime:s.startTime,endTime:s.endTime,startAt:s.startAt,endAt:s.endAt,fee:s.fee,mode:s.mode,status:s.status};
+ return {id:String(s._id),doctorId:String(s.doctorId),doctorName:s.doctorName,clinic:s.clinic,city:s.city,date:s.date,startTime:s.startTime,endTime:s.endTime,startAt:s.startAt,endAt:s.endAt,fee:s.fee,mode:s.mode,status:s.status==="held"&&s.holdUntil<=new Date()?"available":s.status};
 }
 export async function ownSlots(userId){
  const rows=await getDatabase().collection("slots").find({doctorId:objectId(userId)}).sort({startAt:1}).limit(500).toArray();
@@ -34,6 +34,7 @@ export async function saveSlot(userId,body,id){
  return transaction(async(db,session)=>{
   const doctor=await lockDoctor(db,session,doctorId);
   const slots=db.collection("slots");
+  if(slotId&&await slots.findOne({_id:slotId,doctorId},{session}))await expireSlot(db,session,slotId);
   if(slotId&&!await slots.findOne({_id:slotId,doctorId,status:"available",startAt:{$gt:new Date()}},{session}))throw problem(409,"Slot cannot be edited.");
   if(await slots.findOne(overlapFilter(doctorId,fields.startAt,fields.endAt,slotId),{session}))throw problem(409,"This time overlaps another slot.");
   const record={...fields,doctorId,doctorName:doctor.name,clinic:doctor.application.clinic,city:doctor.application.city,status:"available",updatedAt:new Date()};
@@ -45,6 +46,7 @@ export async function removeSlot(userId,id){
  const doctorId=objectId(userId),slotId=objectId(id);
  return transaction(async(db,session)=>{
   await lockDoctor(db,session,doctorId);
+  if(await db.collection("slots").findOne({_id:slotId,doctorId},{session}))await expireSlot(db,session,slotId);
   const deleted=await db.collection("slots").deleteOne({_id:slotId,doctorId,status:"available",startAt:{$gt:new Date()}},{session});
   if(!deleted.deletedCount)throw problem(409,"Only your own future available slots can be removed.");
  });
@@ -52,6 +54,13 @@ export async function removeSlot(userId,id){
 export async function publicSlots(id){
  const doctorId=objectId(id),db=getDatabase();
  if(!await db.collection("users").findOne({_id:doctorId,...publicDoctorFilter},{projection:{_id:1}}))throw problem(404,"Specialist unavailable.");
- const rows=await db.collection("slots").find({doctorId,status:"available",startAt:{$gt:new Date()}}).sort({startAt:1}).limit(150).toArray();
+ const rows=await db.collection("slots").find({doctorId,startAt:{$gt:new Date()},$or:[{status:"available"},{status:"held",holdUntil:{$lte:new Date()}}]}).sort({startAt:1}).limit(150).toArray();
  return rows.map(slotView);
+}
+
+export async function expireSlot(db,session,slotId,now=new Date()){
+ const slot=await db.collection("slots").findOne({_id:slotId,status:"held",holdUntil:{$lte:now}},{session});
+ if(!slot)return;
+ await db.collection("appointments").updateOne({_id:slot.appointmentId,status:"pending"},{$set:{status:"cancelled",cancelReason:"Reservation expired",updatedAt:now}},{session});
+ await db.collection("slots").updateOne({_id:slotId,status:"held",appointmentId:slot.appointmentId},{$set:{status:"available",updatedAt:now},$unset:{appointmentId:"",holdUntil:""}},{session});
 }

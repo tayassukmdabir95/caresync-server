@@ -7,5 +7,8 @@ export async function ensureIndexes(db) {
   await db.collection("supportTickets").createIndex({referenceHash:1},{unique:true});
   await db.collection("supportTickets").createIndex({status:1,createdAt:-1});
   await db.collection("slots").createIndex({doctorId:1,startAt:1,endAt:1});
+  await db.collection("appointments").createIndex({patientId:1,createdAt:-1});
+  await db.collection("appointments").createIndex({doctorId:1,startAt:1});
+  await db.collection("appointments").createIndex({slotId:1,status:1});
   await db.collection("sessions").createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 }
