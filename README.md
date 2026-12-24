@@ -15,7 +15,11 @@ node scripts/seed.mjs
 npm run dev
 npm test
 ```
-Use the same demo password set in DEMO_PASSWORD; accounts are admin@example.test, operator@example.test and patient@example.test (seed only creates absent accounts; verify roles and passwords yourself). Do not publish real user data or production credentials. Replace this section with verified demo credentials in the final submission.
+Submission demo admin: admin@caresync.com. On the isolated demo database, set SUBMISSION_ADMIN_PASSWORD in the local .env, run node scripts/set-demo-admin.mjs --demo-only, then remove that variable. This signs out existing demo admin sessions. The operator@example.test and patient@example.test accounts retain their original passwords. Use fictional data only.
+
+Target site: https://caresync-health.vercel.app
+
+Server repository: https://github.com/tayassukmdabir95/caresync-server
 
 ## Main API routes
 All paths below are under /api.
