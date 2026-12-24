@@ -1,3 +1,4 @@
+import { searchDoctors } from "./search.js";
 import { featured,doctorDetail,listCatalog,catalogDetail,statistics } from "./catalog.service.js";
 import { getDatabase } from "../../config/db.js";
 
@@ -39,3 +40,7 @@ export const catalogAdmin=kind=>async(req,res)=>{
   res.json({message:"Listing updated"});
  }catch(err){if(err.code===11000)return res.status(409).json({message:"Name already exists"});throw err}
 };
+export async function search(req,res){
+ try{res.json(await searchDoctors(req.query))}
+ catch(err){if(err.status===400)return res.status(400).json({message:err.message});throw err}
+}

@@ -41,6 +41,6 @@ test("login rejects an unexpected browser origin", async () => {
   assert.equal(res.status, 403);
 });
 test("unfinished modules and unknown routes are distinguishable", async () => {
-  assert.equal((await fetch(api + "/doctors")).status, 501);
+  assert.equal((await fetch(api + "/support")).status, 501);
   assert.equal((await fetch(api + "/unknown")).status, 404);
 });
