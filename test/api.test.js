@@ -40,7 +40,15 @@ test("login rejects an unexpected browser origin", async () => {
   });
   assert.equal(res.status, 403);
 });
-test("unfinished modules and unknown routes are distinguishable", async () => {
-  assert.equal((await fetch(api + "/support")).status, 501);
+test("unknown routes and protected routes are distinguishable", async () => {
+  assert.equal((await fetch(api + "/slots")).status, 401);
   assert.equal((await fetch(api + "/unknown")).status, 404);
+});
+
+test("support submission rejects invalid data before database access",async()=>{
+ const result=await fetch(api+"/support/tickets",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:"A"})});
+ assert.equal(result.status,400);
+ assert.equal((await fetch(api+"/support/tickets")).status,404);
+ assert.equal((await fetch(api+"/admin/tickets")).status,401);
+ assert.equal((await fetch(api+"/support/tickets/track",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({reference:"invalid"})})).status,404);
 });

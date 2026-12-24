@@ -1,7 +1,10 @@
 import {Router} from "express";
 import {listDoctors,listUsers,credential,review,badge,manage,pending} from "./admin.controller.js";
 import {catalogAdmin} from "../catalog/catalog.controller.js";
+import {list as tickets,review as reviewTicket} from "../support/support.controller.js";
 const router=Router();
+router.get("/tickets",tickets);
+router.patch("/tickets/:id",reviewTicket);
 router.get("/doctors",listDoctors);
 router.get("/doctors/:id/credential",credential);
 router.patch("/doctors/:id/review",review);
